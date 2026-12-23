@@ -63,14 +63,15 @@ For example: `./DepotDownloader -app 730 -ugc 770604181014286929`
 
 #### Authentication
 
-Parameter               | Description
------------------------ | -----------
-`-username <user>`      | the username of the account to login to for restricted content.
-`-password <pass>`      | the password of the account to login to for restricted content.
-`-remember-password`    | if set, remember the password for subsequent logins of this user. (Use `-username <username> -remember-password` as login credentials)
-`-qr`                   | display a login QR code to be scanned with the Steam mobile app
-`-no-mobile`            | prefer entering a 2FA code instead of prompting to accept in the Steam mobile app.
-`-loginid <#>`          | a unique 32-bit integer Steam LogonID in decimal, required if running multiple instances of DepotDownloader concurrently.
+Parameter                   | Description
+-------------------------- | -----------
+`-username <user>`         | the username of the account to login to for restricted content.
+`-password <pass>`         | the password of the account to login to for restricted content.
+`-remember-password`       | if set, remember the password for subsequent logins of this user. (Use `-username <username> -remember-password` as login credentials)
+`-qr`                      | display a login QR code to be scanned with the Steam mobile app
+`-no-mobile`               | prefer entering a 2FA code instead of prompting to accept in the Steam mobile app.
+`-loginid <#>`             | a unique 32-bit integer Steam LogonID in decimal, required if running multiple instances of DepotDownloader concurrently.
+`-account-store-path <path>` | custom directory for account.config storage, bypassing IsolatedStorage for CI/headless use.
 
 #### Downloading
 
@@ -105,11 +106,10 @@ Parameter               | Description
 
 #### Other
 
-Parameter                    | Description
----------------------------- | -----------
-`-debug`                     | enable verbose debug logging.
-`-V` or `--version`          | print version and runtime.
-`--account-store-path <path>` | custom directory for account.config storage, bypassing IsolatedStorage for CI/headless use.
+Parameter               | Description
+----------------------- | -----------
+`-debug`                | enable verbose debug logging.
+`-V` or `--version`     | print version and runtime.
 
 ## Frequently Asked Questions
 

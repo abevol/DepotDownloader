@@ -38,26 +38,6 @@ namespace DepotDownloader
 
             DebugLog.Enabled = false;
 
-            // Parse --account-store-path early (before LoadFromFile), but without using
-            // GetParameter since consumedArgs isn't initialized yet.
-            string accountStorePath = null;
-            for (int i = 0; i < args.Length; i++)
-            {
-                if (args[i].Equals("--account-store-path", StringComparison.OrdinalIgnoreCase)
-                    && i + 1 < args.Length)
-                {
-                    accountStorePath = args[i + 1];
-                    break;
-                }
-            }
-
-            if (accountStorePath != null)
-            {
-                AccountSettingsStore.CustomStorePath = accountStorePath;
-            }
-
-            AccountSettingsStore.LoadFromFile("account.config");
-
             #region Common Options
 
             // Not using HasParameter because it is case insensitive
@@ -68,18 +48,6 @@ namespace DepotDownloader
             }
 
             consumedArgs = new bool[args.Length];
-
-            // Mark --account-store-path and its value as consumed
-            for (int i = 0; i < args.Length; i++)
-            {
-                if (args[i].Equals("--account-store-path", StringComparison.OrdinalIgnoreCase)
-                    && i + 1 < args.Length)
-                {
-                    consumedArgs[i] = true;
-                    consumedArgs[i + 1] = true;
-                    break;
-                }
-            }
 
             if (HasParameter(args, "-debug"))
             {
@@ -93,6 +61,20 @@ namespace DepotDownloader
 
                 var httpEventListener = new HttpDiagnosticEventListener();
             }
+
+            if (HasParameter(args, "-account-store-path") || HasParameter(args, "--account-store-path"))
+            {
+                var accountStorePath = GetParameter<string>(args, "-account-store-path") ?? GetParameter<string>(args, "--account-store-path");
+                if (string.IsNullOrWhiteSpace(accountStorePath))
+                {
+                    Console.Error.WriteLine("Error: -account-store-path requires a non-empty directory path.");
+                    return 1;
+                }
+
+                AccountSettingsStore.CustomStorePath = accountStorePath;
+            }
+
+            AccountSettingsStore.LoadFromFile("account.config");
 
             var username = GetParameter<string>(args, "-username") ?? GetParameter<string>(args, "-user");
             var password = GetParameter<string>(args, "-password") ?? GetParameter<string>(args, "-pass");
@@ -385,22 +367,21 @@ namespace DepotDownloader
                         Console.WriteLine($"Account \"{username}\" has stored credentials. Did you forget to specify -remember-password?");
                     }
 
-                    // If we have no stored token and no password, fail clearly instead of
-                    // prompting interactively (which hangs in CI/headless environments).
-                    if (ContentDownloader.Config.RememberPassword && Console.IsInputRedirected)
-                    {
-                        Console.Error.WriteLine(
-                            $"Error: No saved login token for \"{username}\" and -password not provided.\n" +
-                            "Run DepotDownloader once with -password and -remember-password to save a token.");
-                        return false;
-                    }
-
                     do
                     {
                         Console.Write("Enter account password for \"{0}\": ", username);
                         if (Console.IsInputRedirected)
                         {
                             password = Console.ReadLine();
+                            if (password == null)
+                            {
+                                Console.WriteLine();
+                                Console.Error.WriteLine(
+                                    ContentDownloader.Config.RememberPassword
+                                        ? $"Error: No saved login token for \"{username}\" and no password provided via -password or stdin."
+                                        : $"Error: No password provided for \"{username}\" via -password or stdin.");
+                                return false;
+                            }
                         }
                         else
                         {
@@ -558,8 +539,8 @@ namespace DepotDownloader
             Console.WriteLine("                             use -username <username> -remember-password as login credentials.");
             Console.WriteLine("  -qr                      - display a login QR code to be scanned with the Steam mobile app");
             Console.WriteLine("  -no-mobile               - prefer entering a 2FA code instead of prompting to accept in the Steam mobile app");
-            Console.WriteLine("  --account-store-path <path> - custom directory for account.config storage,");
-            Console.WriteLine("                                bypasses IsolatedStorage for CI/headless use.");
+            Console.WriteLine("  -account-store-path <path> - custom directory for account.config storage,");
+            Console.WriteLine("                               bypasses IsolatedStorage for CI/headless use.");
             Console.WriteLine();
             Console.WriteLine("  -dir <installdir>        - the directory in which to place downloaded files.");
             Console.WriteLine("  -filelist <file.txt>     - the name of a local file that contains a list of files to download (from the manifest).");
