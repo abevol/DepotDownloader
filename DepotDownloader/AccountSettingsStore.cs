@@ -12,7 +12,7 @@ using ProtoBuf;
 namespace DepotDownloader
 {
     [ProtoContract]
-    class AccountSettingsStore
+    public class AccountSettingsStore
     {
         // Member 1 was a Dictionary<string, byte[]> for SentryData.
 
@@ -82,7 +82,7 @@ namespace DepotDownloader
                 try
                 {
                     using var ds = new DeflateStream(fs, CompressionMode.Decompress);
-                    Instance = Serializer.Deserialize<AccountSettingsStore>(ds);
+                    Instance = ProtobufModel.Instance.Deserialize<AccountSettingsStore>(ds);
                 }
                 catch (Exception ex) when (ex is IOException or InvalidDataException or ProtoException)
                 {
@@ -107,7 +107,7 @@ namespace DepotDownloader
             {
                 using var fs = OpenWrite(Instance.FileName);
                 using var ds = new DeflateStream(fs, CompressionMode.Compress);
-                Serializer.Serialize(ds, Instance);
+                ProtobufModel.Instance.Serialize(ds, Instance);
             }
             catch (IOException ex)
             {
